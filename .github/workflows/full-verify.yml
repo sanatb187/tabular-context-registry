@@ -1,0 +1,19 @@
+name: Full dataset-backed evidence verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-verify.txt
+      - run: sha256sum -c INPUTS.sha256 -c EVIDENCE.sha256
+      - run: |
+          curl --fail --location --retry 2 https://openml.org/data/v1/download/1595261/adult.arff \
+            --output inputs/adult.arff
+          python -B verify_evidence.py --dataset inputs/adult.arff --bootstrap
